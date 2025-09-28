@@ -2210,11 +2210,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Marcador-de-baloncesto\\api\\Api.csproj",
+      "projectUniqueName": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Laboratorio03\\Marcador-de-baloncesto\\api\\Api.csproj",
       "projectName": "Api",
-      "projectPath": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Marcador-de-baloncesto\\api\\Api.csproj",
+      "projectPath": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Laboratorio03\\Marcador-de-baloncesto\\api\\Api.csproj",
       "packagesPath": "C:\\Users\\josed\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Marcador-de-baloncesto\\api\\obj\\",
+      "outputPath": "C:\\Users\\josed\\OneDrive\\Documentos\\UMG\\Octavo Semestre\\Desarrollo Web\\Laboratorio03\\Marcador-de-baloncesto\\api\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\josed\\AppData\\Roaming\\NuGet\\NuGet.Config"

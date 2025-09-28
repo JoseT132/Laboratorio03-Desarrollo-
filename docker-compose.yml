@@ -1,7 +1,5 @@
-# Orquestación del stack del marcador: DB (SQL Server 2022), inicializador, API .NET 8 y UI Angular+Nginx.
 services:
   db:
-  # Imagen oficial de SQL Server 2022; requiere SA_PASSWORD fuerte en .env
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: marcador_db
     environment:
@@ -17,10 +15,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
-    profiles: ["db", "api", "all"]
+    profiles: ["db", "all"]
 
   db_init:
-  # Ejecuta scripts de creación/semilla cuando db esté healthy
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: marcador_db_init
     depends_on:
@@ -31,12 +28,11 @@ services:
     volumes:
       - ./db:/db
       - ./scripts:/scripts
-    entrypoint: ["/bin/bash","-c","/scripts/db-init.sh"]
+    entrypoint: ["/bin/bash","/scripts/db-init.sh"]   # evita problemas de permisos en Windows
     restart: "no"
-    profiles: ["db", "api", "all"]
+    profiles: ["db", "all"]
 
   api:
-   # API ASP.NET Core 8; expone 8080 hacia la red del host
     build:
       context: ./api
       dockerfile: Dockerfile
@@ -47,7 +43,6 @@ services:
       db_init:
         condition: service_completed_successfully
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=${ASPNETCORE_URLS}
       - DB_CONNECTION_STRING=Server=db,1435;Database=${DB_NAME};User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
       - JWT_SECRET=${JWT_SECRET}
@@ -56,25 +51,31 @@ services:
       - JWT_EXPIRES_MINUTES=${JWT_EXPIRES_MINUTES}
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
-      # Opción sencilla: archivo JSON montado dentro del contenedor
-      - ADMIN_USERS_FILE=/app/users.json
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./users.json:/app/users.json:ro
-      - ./api/wwwroot:/app/wwwroot
     profiles: ["api", "all"]
 
   ui:
-  # UI Angular compilada servida por Nginx; expone 80 interno como 4200 en host
     build:
       context: ./ui
       dockerfile: Dockerfile
     container_name: marcador_ui
     depends_on:
       api:
-        condition: service_started   # espera a que el contenedor api esté arrancado
-    restart: unless-stopped          # si falla por DNS al principio, se reinicia solo
+        condition: service_started
+    restart: unless-stopped
     ports:
       - "4200:80"
     profiles: ["ui", "all"]
+
+  proxy:
+    image: nginx:alpine
+    container_name: marcador_proxy
+    depends_on:
+      - api
+      - ui
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - default
+    profiles: ["proxy", "all"]
